@@ -119,7 +119,7 @@
                 @endif
 
                 @if ($lesson->flashcards)
-                    <section class="mt-9 rounded-2xl border border-indigo-200 bg-indigo-50 p-5 sm:p-6" x-data='flashcardDeck(@js($lesson->flashcards))'>
+                    <section class="mt-9 rounded-2xl border border-indigo-200 bg-indigo-50 p-5 sm:p-6" x-data="flashcardDeck(JSON.parse($el.dataset.flashcards))" data-flashcards="{{ json_encode($lesson->flashcards, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_HEX_TAG) }}">
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div>
                                 <p class="text-sm font-bold uppercase tracking-wider text-indigo-700">Active recall</p>
