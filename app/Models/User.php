@@ -50,4 +50,9 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(LessonProgress::class);
     }
+
+    public function lessonBookmarks(): HasMany
+    {
+        return $this->hasMany(LessonBookmark::class);
+    }
 }

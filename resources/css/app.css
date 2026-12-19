@@ -198,3 +198,86 @@
   line-height: 1.7;
   white-space: pre;
 }
+
+.dark body {
+  background-color: #0b1120;
+  color: #e2e8f0;
+}
+
+.dark nav,
+.dark .bg-white {
+  background-color: #111827;
+  border-color: #334155;
+}
+
+.dark .bg-slate-50,
+.dark .bg-slate-50\/70,
+.dark .bg-gray-100 {
+  background-color: #0f172a;
+}
+
+.dark .border-slate-100,
+.dark .border-slate-200,
+.dark .border-gray-100 {
+  border-color: #334155;
+}
+
+.dark .text-slate-950,
+.dark .text-slate-900,
+.dark .text-slate-800,
+.dark .text-gray-900,
+.dark .text-gray-800 {
+  color: #f1f5f9;
+}
+
+.dark .text-slate-700,
+.dark .text-slate-600,
+.dark .text-gray-700,
+.dark .text-gray-600 {
+  color: #cbd5e1;
+}
+
+.dark .text-slate-500,
+.dark .text-slate-400,
+.dark .text-gray-500,
+.dark .text-gray-400 {
+  color: #94a3b8;
+}
+
+.dark .bg-emerald-50 {
+  background-color: #064e3b;
+}
+
+.dark .bg-emerald-100 {
+  background-color: #065f46;
+}
+
+.dark .text-emerald-800,
+.dark .text-emerald-700 {
+  color: #6ee7b7;
+}
+
+.dark .border-emerald-200 {
+  border-color: #047857;
+}
+
+.dark .bg-amber-50 {
+  background-color: #422006;
+}
+
+.dark .text-amber-950,
+.dark .text-amber-800 {
+  color: #fde68a;
+}
+
+.dark .border-amber-200 {
+  border-color: #92400e;
+}
+
+.dark input,
+.dark textarea,
+.dark select {
+  border-color: #475569;
+  background-color: #0f172a;
+  color: #f1f5f9;
+}

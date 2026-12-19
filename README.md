@@ -25,4 +25,4 @@ The seeded curriculum covers:
 - Forms, validation, and CSRF
 - Authentication, middleware, and feature tests
 
-Lessons are public. Signing in lets learners mark lessons complete and see their progress. The existing personal notes feature remains available to authenticated users.
+Lessons are public. Learners can search the curriculum, try short scored quizzes, and use dark mode. Signing in lets them bookmark lessons, mark lessons complete, and see their progress. The existing personal notes feature remains available to authenticated users.

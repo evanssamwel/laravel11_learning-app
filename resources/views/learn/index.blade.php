@@ -18,7 +18,7 @@
 
                 <div class="grid grid-cols-2 gap-3 lg:w-72">
                     <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
-                        <p class="text-3xl font-bold">{{ $modules->count() }}</p>
+                        <p class="text-3xl font-bold">{{ $moduleCount }}</p>
                         <p class="mt-1 text-sm text-slate-300">learning modules</p>
                     </div>
                     <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
@@ -34,7 +34,7 @@
                             <div class="h-full rounded-full bg-emerald-400 transition-all" style="width: {{ $progressPercent }}%"></div>
                         </div>
                         @auth
-                            <p class="mt-2 text-xs text-slate-400">{{ $completedCount }} of {{ $lessons->count() }} lessons complete</p>
+                            <p class="mt-2 text-xs text-slate-400">{{ $completedCount }} of {{ $totalLessonCount }} lessons complete</p>
                         @else
                             <p class="mt-2 text-xs text-slate-400">Sign in to save your progress as you learn.</p>
                         @endauth
@@ -47,12 +47,21 @@
             <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <p class="text-sm font-bold uppercase tracking-wider text-emerald-700">The curriculum</p>
-                    <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Your path to Laravel confidence</h2>
+                    <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">{{ $bookmarkedOnly ? 'Saved for later' : 'Your path to Laravel confidence' }}</h2>
                 </div>
                 @guest
                     <a href="{{ route('register') }}" class="text-sm font-semibold text-emerald-700 hover:text-emerald-800">Create a free account to track progress &rarr;</a>
                 @endguest
             </div>
+
+            <form method="GET" action="{{ $bookmarkedOnly ? route('learn.bookmarks') : route('learn.index') }}" class="mb-6 flex flex-col gap-3 sm:flex-row">
+                <label for="lesson-search" class="sr-only">Search lessons</label>
+                <input id="lesson-search" name="q" value="{{ $search }}" type="search" placeholder="Search lessons, topics, or modules..." class="min-h-12 flex-1 rounded-xl border-slate-300 bg-white px-4 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-emerald-500 focus:ring-emerald-500">
+                <button type="submit" class="rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-700">Search lessons</button>
+                @if ($search !== '')
+                    <a href="{{ $bookmarkedOnly ? route('learn.bookmarks') : route('learn.index') }}" class="rounded-xl border border-slate-200 px-5 py-3 text-center text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Clear</a>
+                @endif
+            </form>
 
             @forelse ($modules as $moduleName => $moduleLessons)
                 <section class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -79,6 +88,9 @@
                                     <span class="block font-semibold text-slate-900 group-hover:text-emerald-800">{{ $lesson->title }}</span>
                                     <span class="mt-1 block text-sm leading-6 text-slate-500">{{ $lesson->summary }}</span>
                                 </span>
+                                @if ($lesson->is_bookmarked > 0)
+                                    <span class="hidden rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 sm:block">Saved</span>
+                                @endif
                                 <span class="hidden shrink-0 text-sm text-slate-400 sm:block">{{ $lesson->duration_minutes }} min</span>
                                 <span class="shrink-0 text-slate-400 transition group-hover:translate-x-1 group-hover:text-emerald-700" aria-hidden="true">&rarr;</span>
                             </a>
@@ -87,7 +99,15 @@
                 </section>
             @empty
                 <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-600">
-                    The learning path is being prepared. Please check back soon.
+                    @if ($bookmarkedOnly)
+                        <p class="font-semibold text-slate-800">No bookmarked lessons yet.</p>
+                        <a href="{{ route('learn.index') }}" class="mt-2 inline-flex font-semibold text-emerald-700 hover:text-emerald-800">Browse the learning path &rarr;</a>
+                    @elseif ($search !== '')
+                        <p class="font-semibold text-slate-800">No lessons match “{{ $search }}”.</p>
+                        <a href="{{ route('learn.index') }}" class="mt-2 inline-flex font-semibold text-emerald-700 hover:text-emerald-800">Clear your search &rarr;</a>
+                    @else
+                        The learning path is being prepared. Please check back soon.
+                    @endif
                 </div>
             @endforelse
         </section>

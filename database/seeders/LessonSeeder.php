@@ -26,6 +26,20 @@ Route::get('/hello', function () {
 });
 PHP,
                 'exercise' => 'Open routes/web.php and add a GET route at /hello. Visit it in your browser and follow the route from URL to response.',
+                'quiz' => [
+                    [
+                        'question' => 'Which Laravel feature maps a URL and HTTP method to application behavior?',
+                        'options' => ['A route', 'A migration', 'A Blade component'],
+                        'answer' => 0,
+                        'explanation' => 'Routes match incoming requests to the code that should handle them.',
+                    ],
+                    [
+                        'question' => 'What does a Laravel application send back after handling a request?',
+                        'options' => ['A response', 'A migration', 'A model factory'],
+                        'answer' => 0,
+                        'explanation' => 'The application returns a response, such as HTML rendered from a view.',
+                    ],
+                ],
                 'duration_minutes' => 6,
             ],
             [
@@ -42,6 +56,20 @@ php artisan route:list
 php artisan make:controller WelcomeController
 SHELL,
                 'exercise' => 'Run php artisan route:list and locate the route that serves the learning path. Use php artisan make:controller to generate a practice controller.',
+                'quiz' => [
+                    [
+                        'question' => 'What is Artisan?',
+                        'options' => ['Laravel’s command-line tool', 'A database engine', 'A Blade layout'],
+                        'answer' => 0,
+                        'explanation' => 'Artisan provides commands for common development and maintenance tasks.',
+                    ],
+                    [
+                        'question' => 'Where should local environment settings and secrets go?',
+                        'options' => ['The .env file', 'A public Blade view', 'The routes file'],
+                        'answer' => 0,
+                        'explanation' => 'Keep local configuration in .env and share only the example template.',
+                    ],
+                ],
                 'duration_minutes' => 5,
             ],
             [
@@ -63,6 +91,20 @@ Route::get('/posts/{post}', [PostController::class, 'show'])
 <a href="{{ route('posts.show', $post) }}">Read post</a>
 PHP,
                 'exercise' => 'Create a controller with php artisan make:controller and move your /hello response into an index method. Give the route a name and generate its URL with route().',
+                'quiz' => [
+                    [
+                        'question' => 'Why give a route a name?',
+                        'options' => ['To generate its URL without hard-coding it', 'To create its database table', 'To validate a form'],
+                        'answer' => 0,
+                        'explanation' => 'Named routes make links and redirects resilient to URL changes.',
+                    ],
+                    [
+                        'question' => 'What can implicit route model binding resolve for a controller?',
+                        'options' => ['A model from a route parameter', 'A CSS stylesheet', 'A database migration'],
+                        'answer' => 0,
+                        'explanation' => 'Laravel can resolve a route parameter to its corresponding model.',
+                    ],
+                ],
                 'duration_minutes' => 7,
             ],
             [
@@ -87,6 +129,20 @@ PHP,
 @endif
 BLADE,
                 'exercise' => 'Create a Blade view that greets a name passed from a controller. Add an empty state and a loop for a collection.',
+                'quiz' => [
+                    [
+                        'question' => 'What do Blade’s {{ }} braces do by default?',
+                        'options' => ['Escape output', 'Run a database migration', 'Register a route'],
+                        'answer' => 0,
+                        'explanation' => 'Escaping output helps prevent untrusted text from being interpreted as HTML.',
+                    ],
+                    [
+                        'question' => 'Where do Laravel Blade view files normally live?',
+                        'options' => ['resources/views', 'database/migrations', 'public/build'],
+                        'answer' => 0,
+                        'explanation' => 'Blade templates are organized under resources/views.',
+                    ],
+                ],
                 'duration_minutes' => 6,
             ],
             [
@@ -110,6 +166,20 @@ Schema::create('posts', function (Blueprint $table) {
 // php artisan migrate
 PHP,
                 'exercise' => 'Create a posts migration with a title and body, run it, then use php artisan migrate:status to confirm it was applied.',
+                'quiz' => [
+                    [
+                        'question' => 'What is a migration primarily used to describe?',
+                        'options' => ['A versioned database schema change', 'A browser route', 'A Blade component'],
+                        'answer' => 0,
+                        'explanation' => 'Migrations version database structure so changes can be shared and applied consistently.',
+                    ],
+                    [
+                        'question' => 'Which command applies pending migrations?',
+                        'options' => ['php artisan migrate', 'php artisan route:list', 'npm run dev'],
+                        'answer' => 0,
+                        'explanation' => 'The migrate command applies database migrations that have not yet run.',
+                    ],
+                ],
                 'duration_minutes' => 7,
             ],
             [
@@ -133,6 +203,20 @@ public function author(): BelongsTo
 }
 PHP,
                 'exercise' => 'Create a Post model with a migration. Add a hasMany relationship from User to Post and retrieve a user’s posts.',
+                'quiz' => [
+                    [
+                        'question' => 'What does an Eloquent model usually represent?',
+                        'options' => ['A database table and its records', 'A browser session only', 'A CSS utility'],
+                        'answer' => 0,
+                        'explanation' => 'Eloquent models provide an object-oriented way to work with database records.',
+                    ],
+                    [
+                        'question' => 'What does with(\'author\') help with?',
+                        'options' => ['Eager loading a relationship', 'Creating a route', 'Escaping Blade output'],
+                        'answer' => 0,
+                        'explanation' => 'Eager loading retrieves related models efficiently alongside the main query.',
+                    ],
+                ],
                 'duration_minutes' => 8,
             ],
             [
@@ -152,6 +236,20 @@ $validated = $request->validate([
 $post = $request->user()->posts()->create($validated);
 PHP,
                 'exercise' => 'Add a form that creates a post. Require a title, validate it on the server, include @csrf, and display the title error in the view.',
+                'quiz' => [
+                    [
+                        'question' => 'What does Request::validate return when validation succeeds?',
+                        'options' => ['The validated input', 'Every environment variable', 'A rendered Blade view'],
+                        'answer' => 0,
+                        'explanation' => 'The validated array contains only the input that passed the specified rules.',
+                    ],
+                    [
+                        'question' => 'Which Blade directive adds a CSRF token to a form?',
+                        'options' => ['@csrf', '@route', '@model'],
+                        'answer' => 0,
+                        'explanation' => 'Include @csrf in state-changing forms so Laravel can verify the request token.',
+                    ],
+                ],
                 'duration_minutes' => 7,
             ],
             [
@@ -172,6 +270,20 @@ Route::middleware('auth')->group(function () {
 $posts = $request->user()->posts()->latest()->get();
 PHP,
                 'exercise' => 'Protect a /my-posts route with auth middleware and ensure its query returns only the signed-in user’s posts.',
+                'quiz' => [
+                    [
+                        'question' => 'What does the auth middleware normally check?',
+                        'options' => ['Whether the user is signed in', 'Whether the database is migrated', 'Whether the view has CSS'],
+                        'answer' => 0,
+                        'explanation' => 'The auth middleware protects routes from unauthenticated requests.',
+                    ],
+                    [
+                        'question' => 'What does authorization determine?',
+                        'options' => ['What an authenticated user may do', 'Which URL is requested', 'How a migration is named'],
+                        'answer' => 0,
+                        'explanation' => 'Authorization checks permissions after the user’s identity is known.',
+                    ],
+                ],
                 'duration_minutes' => 6,
             ],
             [
@@ -193,6 +305,20 @@ public function test_a_guest_cannot_open_my_posts(): void
 // php artisan test
 PHP,
                 'exercise' => 'Write a feature test for your post form. Assert that valid data is saved and invalid data produces a validation error.',
+                'quiz' => [
+                    [
+                        'question' => 'What does a feature test exercise?',
+                        'options' => ['A complete application behavior such as an HTTP request', 'Only a CSS color', 'A Git remote'],
+                        'answer' => 0,
+                        'explanation' => 'Feature tests can send requests through the app and check responses and database effects.',
+                    ],
+                    [
+                        'question' => 'What does RefreshDatabase help provide to tests?',
+                        'options' => ['A clean database state', 'A public URL', 'A JavaScript bundle'],
+                        'answer' => 0,
+                        'explanation' => 'RefreshDatabase resets the test schema so tests do not depend on prior data.',
+                    ],
+                ],
                 'duration_minutes' => 7,
             ],
         ];

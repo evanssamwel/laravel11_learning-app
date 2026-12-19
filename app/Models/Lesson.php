@@ -17,8 +17,16 @@ class Lesson extends Model
         'content',
         'code_example',
         'exercise',
+        'quiz',
         'duration_minutes',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'quiz' => 'array',
+        ];
+    }
 
     public function getRouteKeyName(): string
     {
@@ -28,5 +36,10 @@ class Lesson extends Model
     public function progress(): HasMany
     {
         return $this->hasMany(LessonProgress::class);
+    }
+
+    public function bookmarks(): HasMany
+    {
+        return $this->hasMany(LessonBookmark::class);
     }
 }

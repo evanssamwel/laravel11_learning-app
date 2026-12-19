@@ -15,11 +15,17 @@
                         <x-nav-link :href="route('note.index')" :active="request()->routeIs('note.*')">
                             My notes
                         </x-nav-link>
+                        <x-nav-link :href="route('learn.bookmarks')" :active="request()->routeIs('learn.bookmarks')">
+                            Saved lessons
+                        </x-nav-link>
                     @endauth
                 </div>
             </div>
 
             <div class="hidden items-center gap-3 sm:flex">
+                <button x-data="themeToggle" @click="toggle()" :aria-pressed="dark.toString()" class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900" aria-label="Toggle color theme">
+                    <span x-text="dark ? 'Light mode' : 'Dark mode'"></span>
+                </button>
                 @auth
                     <x-dropdown align="right" width="48">
                         <x-slot name="trigger">
@@ -63,9 +69,15 @@
             <x-responsive-nav-link :href="route('learn.index')" :active="request()->routeIs('learn.*', 'dashboard')">
                 Learning path
             </x-responsive-nav-link>
+            <button x-data="themeToggle" @click="toggle()" :aria-pressed="dark.toString()" class="block w-full rounded-lg px-4 py-2 text-left text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900" aria-label="Toggle color theme">
+                <span x-text="dark ? 'Switch to light mode' : 'Switch to dark mode'"></span>
+            </button>
             @auth
                 <x-responsive-nav-link :href="route('note.index')" :active="request()->routeIs('note.*')">
                     My notes
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('learn.bookmarks')" :active="request()->routeIs('learn.bookmarks')">
+                    Saved lessons
                 </x-responsive-nav-link>
             @else
                 <x-responsive-nav-link :href="route('login')">Sign in</x-responsive-nav-link>
