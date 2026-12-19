@@ -1,12 +1,18 @@
 
 # Laravel Learn
 
+**Repository:** [evanssamwel/laravel-learn](https://github.com/evanssamwel/laravel-learn)
+
 A beginner-friendly Laravel learning app. Follow short lessons on routes, controllers, Blade, databases, Eloquent, validation, authentication, and testing. Lessons combine examples and exercises with quizzes, active-recall flashcards, and lesson discussions.
 
 ## Installation
 
 1. Install PHP 8.2+, Composer, and Node.js.
-2. Clone the project and navigate to its root.
+2. Clone the repository and enter its folder:
+   ```sh
+   git clone https://github.com/evanssamwel/laravel-learn.git
+   cd laravel-learn
+   ```
 3. Copy `.env.example` to `.env`.
 4. Install dependencies with `composer install` and `npm install`.
 5. Generate an application key with `php artisan key:generate`.
