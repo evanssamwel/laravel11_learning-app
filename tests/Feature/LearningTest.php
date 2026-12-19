@@ -134,7 +134,7 @@ class LearningTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('learn.discussions.reply', [$lesson, $question]), [
-                'body' => 'Laravel resolves the route parameter to a model.',
+                'reply_body' => 'Laravel resolves the route parameter to a model.',
             ])
             ->assertRedirect(route('learn.show', $lesson));
 
@@ -144,12 +144,12 @@ class LearningTest extends TestCase
             ->assertSee('Laravel resolves the route parameter to a model.');
 
         $this->post(route('learn.discussions.reply', [$otherLesson, $question]), [
-            'body' => 'This reply belongs to a different lesson.',
+            'reply_body' => 'This reply belongs to a different lesson.',
         ])->assertNotFound();
 
         $reply = $question->replies()->firstOrFail();
         $this->post(route('learn.discussions.reply', [$lesson, $reply]), [
-            'body' => 'Replies cannot be nested.',
+            'reply_body' => 'Replies cannot be nested.',
         ])->assertNotFound();
     }
 

@@ -199,7 +199,10 @@
                                     <form method="POST" action="{{ route('learn.discussions.reply', [$lesson, $discussion]) }}" class="mt-5 border-t border-slate-100 pt-4">
                                         @csrf
                                         <label for="reply-{{ $discussion->id }}" class="text-sm font-semibold text-slate-700">Write a reply</label>
-                                        <textarea id="reply-{{ $discussion->id }}" name="body" rows="2" maxlength="2000" required class="mt-2 block w-full rounded-xl border-slate-300 bg-white text-slate-900 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" placeholder="Share a helpful explanation..."></textarea>
+                                        <textarea id="reply-{{ $discussion->id }}" name="reply_body" rows="2" maxlength="2000" required class="mt-2 block w-full rounded-xl border-slate-300 bg-white text-slate-900 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" placeholder="Share a helpful explanation..."></textarea>
+                                        @error('reply_body')
+                                            <p class="mt-2 text-sm font-medium text-red-600">{{ $message }}</p>
+                                        @enderror
                                         <button type="submit" class="mt-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-50">Reply</button>
                                     </form>
                                 @endauth

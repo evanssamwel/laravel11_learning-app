@@ -223,13 +223,13 @@ class LearningController extends Controller
         abort_unless($discussion->lesson_id === $lesson->id && $discussion->parent_id === null, 404);
 
         $validated = $request->validate([
-            'body' => ['required', 'string', 'max:2000'],
+            'reply_body' => ['required', 'string', 'max:2000'],
         ]);
 
         $request->user()->lessonDiscussions()->create([
             'lesson_id' => $lesson->id,
             'parent_id' => $discussion->id,
-            'body' => $validated['body'],
+            'body' => $validated['reply_body'],
         ]);
 
         return to_route('learn.show', $lesson)->with('status', 'Your reply was posted.');
