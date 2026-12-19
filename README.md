@@ -1,7 +1,7 @@
 
 # Laravel Learn
 
-A beginner-friendly learning path for Laravel. Browse short lessons on routes, controllers, Blade, databases, Eloquent, validation, authentication, and testing. Create an account to track completed lessons; signed-in learners can also keep personal notes.
+A beginner-friendly Laravel learning app. Follow short lessons on routes, controllers, Blade, databases, Eloquent, validation, authentication, and testing. Lessons combine examples and exercises with quizzes, active-recall flashcards, and lesson discussions.
 
 ## Installation
 
@@ -14,7 +14,7 @@ A beginner-friendly learning path for Laravel. Browse short lessons on routes, c
 7. In one terminal run `npm run dev`; in another run `php artisan serve`.
 8. Open the URL printed by Artisan and start with the public learning path.
 
-## Learning path
+## Learning features
 
 The seeded curriculum covers:
 
@@ -25,4 +25,19 @@ The seeded curriculum covers:
 - Forms, validation, and CSRF
 - Authentication, middleware, and feature tests
 
-Lessons are public. Learners can search the curriculum, try short scored quizzes, and use dark mode. Signing in lets them bookmark lessons, mark lessons complete, and see their progress. The existing personal notes feature remains available to authenticated users.
+Lessons are public. Learners can search the curriculum, take quizzes, review lesson flashcards, and use dark mode. Quizzes can be retaken; signed-in learners get a private attempt history. Signing in also enables:
+
+- Lesson bookmarks and completion tracking.
+- A learning streak based on quiz attempts and lesson completions, plus earned achievements.
+- Questions and replies on each lesson.
+- A print-ready completion certificate after every lesson is complete. It recognizes self-directed study and is not an accredited qualification.
+- The existing personal notes feature.
+
+## Feature inspiration
+
+These features take general inspiration from established learning tools; the app's lessons, questions, and interface are original:
+
+- [Anki manual: background](https://docs.ankiweb.net/manual/background) describes active recall and spaced repetition. Laravel Learn uses reveal-and-recall flashcards with a retry option.
+- [Duolingo Help Center: streaks](https://www.duolingo.com/help/what-is-a-streak) describes tracking consecutive days of learning. Laravel Learn derives a learner's current streak from dated quiz attempts and lesson completions.
+- [MoodleDocs: Forum activity](https://docs.moodle.org/en/Forum_activity) describes threaded course discussions. Laravel Learn provides lesson-specific questions and replies.
+- [Open edX: course certificates](https://docs.openedx.org/en/latest/educators/how-tos/set_up_course/manage_certificates.html) describes certificates for learners who meet course requirements. Laravel Learn provides a local, print-ready self-study certificate after all lessons are completed.

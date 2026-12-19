@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Lesson;
+use App\Models\LessonDiscussion;
+use App\Models\QuizAttempt;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -32,6 +34,164 @@ class LearningTest extends TestCase
             ->assertOk()
             ->assertSee($lesson->title)
             ->assertSee($lesson->exercise);
+    }
+
+    public function test_lesson_shows_flashcards_for_active_recall(): void
+    {
+        $lesson = $this->createLesson([
+            'flashcards' => [
+                ['question' => 'What does a route match?', 'answer' => 'An HTTP method and URL.'],
+            ],
+        ]);
+
+        $this->get(route('learn.show', $lesson))
+            ->assertOk()
+            ->assertSee('Flashcard review')
+            ->assertSee('What does a route match?')
+            ->assertSee('An HTTP method and URL.');
+    }
+
+    public function test_authenticated_quiz_attempts_are_saved_in_private_history(): void
+    {
+        $user = User::factory()->create();
+        $lesson = $this->createLesson([
+            'quiz' => [[
+                'question' => 'Which feature maps a URL to behavior?',
+                'options' => ['A route', 'A migration'],
+                'answer' => 0,
+                'explanation' => 'Routes map URLs to application behavior.',
+            ]],
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('learn.quiz', $lesson), ['answers' => [0]])
+            ->assertRedirect(route('learn.show', $lesson));
+
+        $this->assertDatabaseHas('quiz_attempts', [
+            'user_id' => $user->id,
+            'lesson_id' => $lesson->id,
+            'score' => 1,
+            'total' => 1,
+        ]);
+
+        $this->get(route('learn.quiz-history'))
+            ->assertOk()
+            ->assertSee($lesson->title)
+            ->assertSee('1 / 1');
+
+        $otherUser = User::factory()->create();
+        $this->actingAs($otherUser)
+            ->get(route('learn.quiz-history'))
+            ->assertOk()
+            ->assertDontSee($lesson->title);
+    }
+
+    public function test_learning_streak_counts_consecutive_active_days(): void
+    {
+        $this->travelTo(now()->startOfDay()->addHours(12));
+        $user = User::factory()->create();
+        $lesson = $this->createLesson();
+
+        foreach (range(0, 2) as $daysAgo) {
+            $activityAt = now()->startOfDay()->subDays($daysAgo)->addHours(10);
+            $attempt = new QuizAttempt([
+                'lesson_id' => $lesson->id,
+                'score' => 1,
+                'total' => 1,
+            ]);
+            $attempt->created_at = $activityAt;
+            $attempt->updated_at = $activityAt;
+            $user->quizAttempts()->save($attempt);
+        }
+
+        $this->actingAs($user)
+            ->get(route('learn.index'))
+            ->assertOk()
+            ->assertSee('Current learning streak: 3 days')
+            ->assertSee('Three-day streak')
+            ->assertSee('Earned');
+
+        $this->travelBack();
+    }
+
+    public function test_learners_can_ask_questions_and_reply_to_questions_for_the_same_lesson(): void
+    {
+        $user = User::factory()->create();
+        $lesson = $this->createLesson();
+        $otherLesson = $this->createLesson([
+            'slug' => 'other-lesson',
+            'title' => 'Another lesson',
+            'position' => 2,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('learn.discussions.store', $lesson), [
+                'body' => 'How does route model binding work?',
+            ])
+            ->assertRedirect(route('learn.show', $lesson));
+
+        $question = LessonDiscussion::query()->firstOrFail();
+
+        $this->actingAs($user)
+            ->post(route('learn.discussions.reply', [$lesson, $question]), [
+                'body' => 'Laravel resolves the route parameter to a model.',
+            ])
+            ->assertRedirect(route('learn.show', $lesson));
+
+        $this->get(route('learn.show', $lesson))
+            ->assertOk()
+            ->assertSee('How does route model binding work?')
+            ->assertSee('Laravel resolves the route parameter to a model.');
+
+        $this->post(route('learn.discussions.reply', [$otherLesson, $question]), [
+            'body' => 'This reply belongs to a different lesson.',
+        ])->assertNotFound();
+
+        $reply = $question->replies()->firstOrFail();
+        $this->post(route('learn.discussions.reply', [$lesson, $reply]), [
+            'body' => 'Replies cannot be nested.',
+        ])->assertNotFound();
+    }
+
+    public function test_guests_cannot_post_lesson_discussions(): void
+    {
+        $lesson = $this->createLesson();
+
+        $this->post(route('learn.discussions.store', $lesson), [
+            'body' => 'I have a question.',
+        ])->assertRedirect(route('login'));
+
+        $this->assertDatabaseCount('lesson_discussions', 0);
+    }
+
+    public function test_completion_certificate_requires_every_lesson_to_be_completed(): void
+    {
+        $user = User::factory()->create();
+        $firstLesson = $this->createLesson();
+        $secondLesson = $this->createLesson([
+            'slug' => 'second-lesson',
+            'title' => 'Second lesson',
+            'position' => 2,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('learn.certificate'))
+            ->assertForbidden();
+
+        $user->lessonProgress()->create([
+            'lesson_id' => $firstLesson->id,
+            'completed_at' => now(),
+        ]);
+        $user->lessonProgress()->create([
+            'lesson_id' => $secondLesson->id,
+            'completed_at' => now(),
+        ]);
+
+        $this->get(route('learn.certificate'))
+            ->assertOk()
+            ->assertSee('Certificate of Completion')
+            ->assertSee($user->name)
+            ->assertSee('completed all 2 lessons');
     }
 
     public function test_search_filters_lessons_by_title_and_summary(): void
