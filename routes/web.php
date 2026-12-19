@@ -1,20 +1,18 @@
 <?php
 
+use App\Http\Controllers\LearningController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/note')->name('dashboard');
+Route::get('/', [LearningController::class, 'index'])->name('dashboard');
+Route::get('/learn', [LearningController::class, 'index'])->name('learn.index');
+Route::get('/learn/{lesson:slug}', [LearningController::class, 'show'])->name('learn.show');
+Route::post('/learn/{lesson:slug}/complete', [LearningController::class, 'complete'])
+    ->middleware('auth')
+    ->name('learn.complete');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    // Route::get('/note', [NoteController::class, 'index'])->name('note.index');
-    // Route::get('/note/create', [NoteController::class, 'create'])->name('note.create');
-    // Route::post('/note', [NoteController::class, 'store'])->name('note.store');
-    // Route::get('/note/{id}', [NoteController::class, 'show'])->name('note.show');
-    // Route::get('/note/{id}/edit', [NoteController::class, 'edit'])->name('note.edit');
-    // Route::put('/note/{id}', [NoteController::class, 'update'])->name('note.update');
-    // Route::delete('/note/{id}', [NoteController::class, 'destroy'])->name('note.destroy');
-
     Route::resource('note', NoteController::class);
 });
 

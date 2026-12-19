@@ -1,0 +1,96 @@
+<x-app-layout>
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <a href="{{ route('learn.index') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-emerald-700">
+            <span aria-hidden="true">&larr;</span> All lessons
+        </a>
+
+        <div class="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+            <article class="min-w-0 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+                <div class="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                    <span class="rounded-full bg-emerald-50 px-3 py-1 text-emerald-800">{{ $lesson->module }}</span>
+                    @if ($lessonNumber)
+                        <span class="text-slate-400">Lesson {{ $lessonNumber }} of {{ $lessonCount }}</span>
+                    @endif
+                    <span class="text-slate-400">&middot; {{ $lesson->duration_minutes }} min</span>
+                </div>
+
+                <h1 class="mt-5 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{{ $lesson->title }}</h1>
+                <p class="mt-4 text-lg leading-8 text-slate-600">{{ $lesson->summary }}</p>
+
+                @if (session('status'))
+                    <div class="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800" role="status">
+                        {{ session('status') }}
+                    </div>
+                @endif
+
+                <div class="lesson-prose mt-8 space-y-5 text-base leading-8 text-slate-700">
+                    @foreach (explode("\n\n", $lesson->content) as $paragraph)
+                        <p>{{ $paragraph }}</p>
+                    @endforeach
+                </div>
+
+                @if ($lesson->code_example)
+                    <section class="mt-9">
+                        <h2 class="mb-3 text-lg font-bold text-slate-900">Example</h2>
+                        <pre class="lesson-code"><code>{{ $lesson->code_example }}</code></pre>
+                    </section>
+                @endif
+
+                <section class="mt-9 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:p-6">
+                    <p class="text-sm font-bold uppercase tracking-wider text-amber-800">Try it yourself</p>
+                    <p class="mt-2 leading-7 text-amber-950">{{ $lesson->exercise }}</p>
+                </section>
+
+                <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-6">
+                    @auth
+                        @if ($progress)
+                            <p class="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700">
+                                <span aria-hidden="true">&#10003;</span>
+                                Completed {{ $progress->completed_at->format('M j, Y') }}
+                            </p>
+                        @else
+                            <form method="POST" action="{{ route('learn.complete', $lesson) }}">
+                                @csrf
+                                <button type="submit" class="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
+                                    Mark lesson complete
+                                </button>
+                            </form>
+                        @endif
+                    @else
+                        <p class="text-sm text-slate-500">
+                            <a href="{{ route('login') }}" class="font-bold text-emerald-700 hover:text-emerald-800">Sign in</a>
+                            or
+                            <a href="{{ route('register') }}" class="font-bold text-emerald-700 hover:text-emerald-800">create an account</a>
+                            to track your progress.
+                        </p>
+                    @endauth
+
+                    <div class="flex gap-3">
+                        @if ($previousLesson)
+                            <a href="{{ route('learn.show', $previousLesson) }}" class="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50">Previous</a>
+                        @endif
+                        @if ($nextLesson)
+                            <a href="{{ route('learn.show', $nextLesson) }}" class="rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-700">Next lesson &rarr;</a>
+                        @endif
+                    </div>
+                </div>
+            </article>
+
+            <aside class="space-y-4">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <p class="text-sm font-bold uppercase tracking-wider text-slate-400">In this module</p>
+                    <h2 class="mt-2 text-lg font-bold text-slate-900">{{ $lesson->module }}</h2>
+                    <p class="mt-2 text-sm leading-6 text-slate-500">Build your skills step by step. Try the exercise before moving on.</p>
+                    <a href="{{ route('learn.index') }}" class="mt-4 inline-flex text-sm font-semibold text-emerald-700 hover:text-emerald-800">View the full learning path &rarr;</a>
+                </div>
+
+                @auth
+                    <div class="rounded-2xl bg-slate-900 p-5 text-white">
+                        <p class="text-sm font-semibold text-emerald-300">Keep going</p>
+                        <p class="mt-2 text-sm leading-6 text-slate-300">Mark lessons complete to build your personal progress record.</p>
+                    </div>
+                @endauth
+            </aside>
+        </div>
+    </div>
+</x-app-layout>

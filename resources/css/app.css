@@ -175,3 +175,26 @@
   border-radius: 4px;
   margin-bottom: 30px;;
 }
+
+[x-cloak] {
+  display: none !important;
+}
+
+.learning-hero {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(52, 211, 153, 0.18), transparent 28%),
+    linear-gradient(125deg, #0f172a, #172554 68%, #064e3b);
+}
+
+.lesson-code {
+  overflow-x: auto;
+  border: 1px solid #1e293b;
+  border-radius: 1rem;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 1.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  white-space: pre;
+}

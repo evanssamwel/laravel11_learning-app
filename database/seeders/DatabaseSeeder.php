@@ -24,5 +24,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         Note::factory(100)->create();
+
+        $this->call(LessonSeeder::class);
     }
 }
