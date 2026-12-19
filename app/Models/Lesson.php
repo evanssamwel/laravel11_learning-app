@@ -18,6 +18,7 @@ class Lesson extends Model
         'code_example',
         'exercise',
         'quiz',
+        'flashcards',
         'duration_minutes',
     ];
 
@@ -25,6 +26,7 @@ class Lesson extends Model
     {
         return [
             'quiz' => 'array',
+            'flashcards' => 'array',
         ];
     }
 
@@ -41,5 +43,15 @@ class Lesson extends Model
     public function bookmarks(): HasMany
     {
         return $this->hasMany(LessonBookmark::class);
+    }
+
+    public function quizAttempts(): HasMany
+    {
+        return $this->hasMany(QuizAttempt::class);
+    }
+
+    public function discussions(): HasMany
+    {
+        return $this->hasMany(LessonDiscussion::class);
     }
 }

@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Lesson;
+use App\Models\LessonDiscussion;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -57,6 +60,7 @@ class LearningController extends Controller
         $progressPercent = $totalLessonCount === 0
             ? 0
             : (int) round(($completedCount / $totalLessonCount) * 100);
+        $learningStats = $this->learningStats(Auth::user(), $completedCount, $totalLessonCount);
         $nextLesson = Lesson::query()
             ->whereDoesntHave('progress', fn (Builder $query) => $query->where('user_id', Auth::id()))
             ->orderBy('module_order')
@@ -72,6 +76,8 @@ class LearningController extends Controller
             'totalLessonCount' => $totalLessonCount,
             'completedCount' => $completedCount,
             'progressPercent' => $progressPercent,
+            'currentStreak' => $learningStats['currentStreak'],
+            'achievements' => $learningStats['achievements'],
             'nextLesson' => $nextLesson,
             'continueLesson' => $bookmarkedOnly || $search !== ''
                 ? $lessons->first()
@@ -93,11 +99,23 @@ class LearningController extends Controller
         $isBookmarked = Auth::user()?->lessonBookmarks()
             ->where('lesson_id', $lesson->id)
             ->exists() ?? false;
+        $quizAttempts = Auth::user()?->quizAttempts()
+            ->where('lesson_id', $lesson->id)
+            ->latest()
+            ->take(5)
+            ->get() ?? collect();
+        $discussions = $lesson->discussions()
+            ->whereNull('parent_id')
+            ->with(['user:id,name', 'replies.user:id,name'])
+            ->latest()
+            ->get();
 
         return view('learn.show', [
             'lesson' => $lesson,
             'progress' => $progress,
             'isBookmarked' => $isBookmarked,
+            'quizAttempts' => $quizAttempts,
+            'discussions' => $discussions,
             'previousLesson' => $currentIndex === false || $currentIndex === 0
                 ? null
                 : $lessons->get($currentIndex - 1),
@@ -148,11 +166,72 @@ class LearningController extends Controller
             ];
         }
 
+        $request->user()?->quizAttempts()->create([
+            'lesson_id' => $lesson->id,
+            'score' => $correctCount,
+            'total' => count($quiz),
+        ]);
+
         return to_route('learn.show', $lesson)->with('quiz_result', [
             'score' => $correctCount,
             'total' => count($quiz),
             'feedback' => $feedback,
         ]);
+    }
+
+    public function quizHistory(Request $request): View
+    {
+        return view('learn.quiz-history', [
+            'attempts' => $request->user()
+                ->quizAttempts()
+                ->with('lesson')
+                ->latest()
+                ->paginate(20),
+        ]);
+    }
+
+    public function certificate(Request $request): View
+    {
+        $totalLessons = Lesson::count();
+        $completedCount = $request->user()->lessonProgress()->count();
+
+        abort_unless($totalLessons > 0 && $completedCount >= $totalLessons, 403);
+
+        return view('learn.certificate', [
+            'user' => $request->user(),
+            'completedAt' => Carbon::parse($request->user()->lessonProgress()->max('completed_at')),
+        ]);
+    }
+
+    public function storeQuestion(Request $request, Lesson $lesson): RedirectResponse
+    {
+        $validated = $request->validate([
+            'body' => ['required', 'string', 'max:2000'],
+        ]);
+
+        $request->user()->lessonDiscussions()->create([
+            'lesson_id' => $lesson->id,
+            'body' => $validated['body'],
+        ]);
+
+        return to_route('learn.show', $lesson)->with('status', 'Your question was posted.');
+    }
+
+    public function storeReply(Request $request, Lesson $lesson, LessonDiscussion $discussion): RedirectResponse
+    {
+        abort_unless($discussion->lesson_id === $lesson->id && $discussion->parent_id === null, 404);
+
+        $validated = $request->validate([
+            'body' => ['required', 'string', 'max:2000'],
+        ]);
+
+        $request->user()->lessonDiscussions()->create([
+            'lesson_id' => $lesson->id,
+            'parent_id' => $discussion->id,
+            'body' => $validated['body'],
+        ]);
+
+        return to_route('learn.show', $lesson)->with('status', 'Your reply was posted.');
     }
 
     public function bookmark(Request $request, Lesson $lesson): RedirectResponse
@@ -171,5 +250,67 @@ class LearningController extends Controller
             ->delete();
 
         return back()->with('status', 'Lesson removed from your bookmarks.');
+    }
+
+    private function learningStats(?User $user, int $completedCount, int $totalLessonCount): array
+    {
+        if (! $user) {
+            return [
+                'currentStreak' => 0,
+                'achievements' => [],
+            ];
+        }
+
+        $activityDates = $user->lessonProgress()->pluck('completed_at')
+            ->merge($user->quizAttempts()->pluck('created_at'))
+            ->map(fn ($date) => Carbon::parse($date)->toDateString())
+            ->unique()
+            ->sortDesc()
+            ->values();
+        $currentStreak = 0;
+
+        if ($activityDates->isNotEmpty()) {
+            $latestActivity = Carbon::parse($activityDates->first())->startOfDay();
+            $today = Carbon::today();
+
+            if ($latestActivity->equalTo($today) || $latestActivity->equalTo($today->copy()->subDay())) {
+                $expectedDate = $latestActivity->copy();
+
+                foreach ($activityDates as $activityDate) {
+                    if ($activityDate !== $expectedDate->toDateString()) {
+                        break;
+                    }
+
+                    $currentStreak++;
+                    $expectedDate->subDay();
+                }
+            }
+        }
+
+        return [
+            'currentStreak' => $currentStreak,
+            'achievements' => [
+                [
+                    'title' => 'First lesson',
+                    'description' => 'Complete your first lesson.',
+                    'earned' => $completedCount > 0,
+                ],
+                [
+                    'title' => 'Quiz ace',
+                    'description' => 'Get a perfect score on a quiz.',
+                    'earned' => $user->quizAttempts()->whereColumn('score', 'total')->exists(),
+                ],
+                [
+                    'title' => 'Three-day streak',
+                    'description' => 'Learn on three consecutive days.',
+                    'earned' => $currentStreak >= 3,
+                ],
+                [
+                    'title' => 'Laravel graduate',
+                    'description' => 'Complete every lesson in the learning path.',
+                    'earned' => $totalLessonCount > 0 && $completedCount >= $totalLessonCount,
+                ],
+            ],
+        ];
     }
 }
