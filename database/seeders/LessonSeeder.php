@@ -323,6 +323,50 @@ PHP,
             ],
         ];
 
+        $flashcards = [
+            'laravel-and-mvc' => [
+                ['question' => 'What problem does a framework like Laravel help solve?', 'answer' => 'It provides reusable building blocks for common application tasks such as routing, database access, validation, and authentication.'],
+                ['question' => 'What is the role of a route in the request lifecycle?', 'answer' => 'A route matches an HTTP method and URL to the code that should handle the request.'],
+            ],
+            'project-setup-and-artisan' => [
+                ['question' => 'Where should local environment settings and secrets be stored?', 'answer' => 'In the local .env file, which should not be committed.'],
+                ['question' => 'Name two tasks Artisan can perform.', 'answer' => 'It can list routes, create classes, run migrations, start the local server, and execute tests.'],
+            ],
+            'routes-and-controllers' => [
+                ['question' => 'When should request handling move from a route closure into a controller?', 'answer' => 'When the route needs more than a small, simple response or benefits from focused, reusable request-handling logic.'],
+                ['question' => 'Why use named routes?', 'answer' => 'They let links and redirects generate URLs by route intent instead of repeating hard-coded paths.'],
+            ],
+            'blade-views' => [
+                ['question' => 'What do Blade double braces do by default?', 'answer' => 'They escape output so untrusted text is not interpreted as HTML.'],
+                ['question' => 'Where do Blade templates live by default?', 'answer' => 'In the resources/views directory.'],
+            ],
+            'migrations-and-databases' => [
+                ['question' => 'What does a migration describe?', 'answer' => 'A versioned database schema change that can be shared and applied consistently.'],
+                ['question' => 'Which Artisan command applies pending migrations?', 'answer' => 'php artisan migrate'],
+            ],
+            'eloquent-models' => [
+                ['question' => 'What does an Eloquent model represent?', 'answer' => 'A model represents a database table and provides an object-oriented way to work with its records.'],
+                ['question' => 'What is eager loading used for?', 'answer' => 'It loads related records alongside the main query to avoid repeated queries when displaying a collection.'],
+            ],
+            'forms-validation-and-csrf' => [
+                ['question' => 'Why validate input on the server?', 'answer' => 'To ensure submitted data meets the application’s rules before it is used or stored.'],
+                ['question' => 'Which Blade directive adds a CSRF token to a form?', 'answer' => '@csrf'],
+            ],
+            'authentication-and-middleware' => [
+                ['question' => 'What does authentication answer?', 'answer' => 'Who the current user is.'],
+                ['question' => 'Why scope private-record queries to the signed-in user?', 'answer' => 'It ensures users can only access their own records instead of trusting an ID supplied by the browser.'],
+            ],
+            'testing-your-app' => [
+                ['question' => 'What can a Laravel feature test verify?', 'answer' => 'A full application behavior, such as an HTTP response, database change, or access-control result.'],
+                ['question' => 'What does RefreshDatabase help ensure?', 'answer' => 'Tests start with a clean database state rather than depending on previous test data.'],
+            ],
+        ];
+
+        foreach ($lessons as &$lesson) {
+            $lesson['flashcards'] = $flashcards[$lesson['slug']];
+        }
+        unset($lesson);
+
         foreach ($lessons as $lesson) {
             Lesson::updateOrCreate(
                 ['slug' => $lesson['slug']],

@@ -281,3 +281,21 @@
   background-color: #0f172a;
   color: #f1f5f9;
 }
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 0.5in;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  body > div,
+  main {
+    background: #fff !important;
+    color: #0f172a !important;
+  }
+}

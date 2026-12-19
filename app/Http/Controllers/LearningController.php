@@ -200,6 +200,7 @@ class LearningController extends Controller
         return view('learn.certificate', [
             'user' => $request->user(),
             'completedAt' => Carbon::parse($request->user()->lessonProgress()->max('completed_at')),
+            'totalLessons' => $totalLessons,
         ]);
     }
 

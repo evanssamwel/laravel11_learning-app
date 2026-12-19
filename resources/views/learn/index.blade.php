@@ -35,6 +35,7 @@
                         </div>
                         @auth
                             <p class="mt-2 text-xs text-slate-400">{{ $completedCount }} of {{ $totalLessonCount }} lessons complete</p>
+                            <p class="mt-1 text-xs text-slate-400">Current learning streak: {{ $currentStreak }} {{ Str::plural('day', $currentStreak) }}</p>
                         @else
                             <p class="mt-2 text-xs text-slate-400">Sign in to save your progress as you learn.</p>
                         @endauth
@@ -42,6 +43,29 @@
                 </div>
             </div>
         </section>
+
+        @auth
+            <section aria-labelledby="achievement-heading">
+                <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <p class="text-sm font-bold uppercase tracking-wider text-emerald-700">Keep learning</p>
+                        <h2 id="achievement-heading" class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Your achievements</h2>
+                    </div>
+                    @if ($totalLessonCount > 0 && $completedCount >= $totalLessonCount)
+                        <a href="{{ route('learn.certificate') }}" class="rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700">View completion certificate</a>
+                    @endif
+                </div>
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    @foreach ($achievements as $achievement)
+                        <article class="rounded-2xl border {{ $achievement['earned'] ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200 bg-white' }} p-4">
+                            <p class="font-bold {{ $achievement['earned'] ? 'text-emerald-800' : 'text-slate-700' }}">{{ $achievement['title'] }}</p>
+                            <p class="mt-1 text-sm leading-6 text-slate-600">{{ $achievement['description'] }}</p>
+                            <p class="mt-2 text-xs font-semibold uppercase tracking-wide {{ $achievement['earned'] ? 'text-emerald-700' : 'text-slate-400' }}">{{ $achievement['earned'] ? 'Earned' : 'In progress' }}</p>
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @endauth
 
         <section>
             <div class="mb-6 flex flex-wrap items-end justify-between gap-3">

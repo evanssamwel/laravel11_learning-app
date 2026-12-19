@@ -1,4 +1,4 @@
-<nav x-data="{ open: false }" class="border-b border-slate-200 bg-white">
+<nav x-data="{ open: false }" class="border-b border-slate-200 bg-white {{ request()->routeIs('learn.certificate') ? 'no-print' : '' }}">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="flex h-16 justify-between">
             <div class="flex items-center gap-8">
@@ -17,6 +17,9 @@
                         </x-nav-link>
                         <x-nav-link :href="route('learn.bookmarks')" :active="request()->routeIs('learn.bookmarks')">
                             Saved lessons
+                        </x-nav-link>
+                        <x-nav-link :href="route('learn.quiz-history')" :active="request()->routeIs('learn.quiz-history')">
+                            Quiz history
                         </x-nav-link>
                     @endauth
                 </div>
@@ -78,6 +81,9 @@
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('learn.bookmarks')" :active="request()->routeIs('learn.bookmarks')">
                     Saved lessons
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('learn.quiz-history')" :active="request()->routeIs('learn.quiz-history')">
+                    Quiz history
                 </x-responsive-nav-link>
             @else
                 <x-responsive-nav-link :href="route('login')">Sign in</x-responsive-nav-link>

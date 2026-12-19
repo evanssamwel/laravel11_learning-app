@@ -98,12 +98,116 @@
                             @endforeach
                             <button type="submit" class="rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-700">Check my answers</button>
                         </form>
+
+                        @auth
+                            @if ($quizAttempts->isNotEmpty())
+                                <div class="mt-6 border-t border-slate-200 pt-5">
+                                    <h3 class="font-bold text-slate-900">Your recent attempts</h3>
+                                    <ul class="mt-2 space-y-2 text-sm text-slate-600">
+                                        @foreach ($quizAttempts as $attempt)
+                                            <li class="flex justify-between gap-3">
+                                                <span>{{ $attempt->created_at->format('M j, Y g:i A') }}</span>
+                                                <span class="font-semibold text-slate-800">{{ $attempt->score }} / {{ $attempt->total }}</span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                    <a href="{{ route('learn.quiz-history') }}" class="mt-3 inline-flex text-sm font-semibold text-emerald-700 hover:text-emerald-800">View all quiz attempts &rarr;</a>
+                                </div>
+                            @endif
+                        @endauth
+                    </section>
+                @endif
+
+                @if ($lesson->flashcards)
+                    <section class="mt-9 rounded-2xl border border-indigo-200 bg-indigo-50 p-5 sm:p-6" x-data='flashcardDeck(@js($lesson->flashcards))'>
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <p class="text-sm font-bold uppercase tracking-wider text-indigo-700">Active recall</p>
+                                <h2 class="mt-1 text-xl font-bold text-slate-900">Flashcard review</h2>
+                                <p class="mt-1 text-sm text-slate-600">Try to recall the answer before revealing it. Mark tricky cards to see them again.</p>
+                            </div>
+                            <span class="rounded-full bg-white px-3 py-1 text-sm font-semibold text-indigo-700" x-text="`${queue.length} cards left`"></span>
+                        </div>
+
+                        <template x-if="!complete">
+                            <div class="mt-5 rounded-xl border border-indigo-100 bg-white p-5">
+                                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Question</p>
+                                <p class="mt-2 text-lg font-semibold leading-7 text-slate-900" x-text="current.question"></p>
+                                <div x-show="showAnswer" x-cloak class="mt-5 border-t border-slate-100 pt-4">
+                                    <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Answer</p>
+                                    <p class="mt-2 leading-7 text-slate-700" x-text="current.answer"></p>
+                                </div>
+                                <button type="button" x-show="!showAnswer" @click="showAnswer = true" class="mt-5 rounded-xl bg-indigo-700 px-4 py-3 text-sm font-bold text-white transition hover:bg-indigo-800">Show answer</button>
+                                <div x-show="showAnswer" x-cloak class="mt-5 flex flex-wrap gap-3">
+                                    <button type="button" @click="reviewAgain()" class="rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50">Review again</button>
+                                    <button type="button" @click="gotIt()" class="rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700">Got it</button>
+                                </div>
+                            </div>
+                        </template>
+                        <p x-show="complete" x-cloak class="mt-5 rounded-xl bg-white p-5 font-semibold text-emerald-800" role="status">Review complete. Great work!</p>
                     </section>
                 @endif
 
                 <section class="mt-9 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:p-6">
                     <p class="text-sm font-bold uppercase tracking-wider text-amber-800">Try it yourself</p>
                     <p class="mt-2 leading-7 text-amber-950">{{ $lesson->exercise }}</p>
+                </section>
+
+                <section class="mt-9" id="discussions">
+                    <div class="mb-5">
+                        <p class="text-sm font-bold uppercase tracking-wider text-emerald-700">Learn together</p>
+                        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Questions and answers</h2>
+                        <p class="mt-2 text-sm text-slate-500">Ask about this lesson or help another learner with a reply.</p>
+                    </div>
+
+                    @auth
+                        <form method="POST" action="{{ route('learn.discussions.store', $lesson) }}" class="mb-6 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                            @csrf
+                            <label for="discussion-question" class="font-semibold text-slate-800">Ask a question</label>
+                            <textarea id="discussion-question" name="body" rows="3" maxlength="2000" required class="mt-2 block w-full rounded-xl border-slate-300 bg-white text-slate-900 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" placeholder="What would you like help understanding?">{{ old('body') }}</textarea>
+                            @error('body')
+                                <p class="mt-2 text-sm font-medium text-red-600">{{ $message }}</p>
+                            @enderror
+                            <button type="submit" class="mt-3 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700">Post question</button>
+                        </form>
+                    @else
+                        <p class="mb-6 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+                            <a href="{{ route('login') }}" class="font-bold text-emerald-700 hover:text-emerald-800">Sign in</a> to ask a question or reply.
+                        </p>
+                    @endauth
+
+                    <div class="space-y-4">
+                        @forelse ($discussions as $discussion)
+                            <article class="rounded-2xl border border-slate-200 bg-white p-5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <p class="font-bold text-slate-900">{{ $discussion->user->name }}</p>
+                                    <time class="text-xs text-slate-500" datetime="{{ $discussion->created_at->toIso8601String() }}">{{ $discussion->created_at->format('M j, Y g:i A') }}</time>
+                                </div>
+                                <p class="mt-3 whitespace-pre-line leading-7 text-slate-700">{{ $discussion->body }}</p>
+
+                                @foreach ($discussion->replies as $reply)
+                                    <div class="ml-4 mt-4 border-l-2 border-emerald-200 pl-4 sm:ml-6">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <p class="font-semibold text-slate-800">{{ $reply->user->name }}</p>
+                                            <time class="text-xs text-slate-500" datetime="{{ $reply->created_at->toIso8601String() }}">{{ $reply->created_at->format('M j, Y g:i A') }}</time>
+                                        </div>
+                                        <p class="mt-2 whitespace-pre-line leading-7 text-slate-600">{{ $reply->body }}</p>
+                                    </div>
+                                @endforeach
+
+                                @auth
+                                    <form method="POST" action="{{ route('learn.discussions.reply', [$lesson, $discussion]) }}" class="mt-5 border-t border-slate-100 pt-4">
+                                        @csrf
+                                        <label for="reply-{{ $discussion->id }}" class="text-sm font-semibold text-slate-700">Write a reply</label>
+                                        <textarea id="reply-{{ $discussion->id }}" name="body" rows="2" maxlength="2000" required class="mt-2 block w-full rounded-xl border-slate-300 bg-white text-slate-900 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" placeholder="Share a helpful explanation..."></textarea>
+                                        <button type="submit" class="mt-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-50">Reply</button>
+                                    </form>
+                                @endauth
+                            </article>
+                        @empty
+                            <p class="rounded-xl border border-dashed border-slate-300 p-5 text-sm text-slate-500">No questions yet. Start the discussion for this lesson.</p>
+                        @endforelse
+                    </div>
                 </section>
 
                 <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-6">
